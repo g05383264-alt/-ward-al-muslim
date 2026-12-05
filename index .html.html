@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>ورد المسلم | القرآن والأذكار</title>
+<style>
+:root{--bg:#f5f2e9;--paper:#fffdf7;--ink:#20342d;--muted:#718078;--green:#174b3e;--gold:#c6a45b;--line:#e8e1d2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(130deg,#102b25,#1c5747);color:#fff;padding:34px 18px 26px;text-align:center}
+header h1{font-size:clamp(28px,5vw,42px);margin:0 0 9px}header p{margin:0;color:#d5e4dc}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px auto 0}
+button,.btn{border:0;border-radius:12px;padding:11px 17px;background:var(--green);color:#fff;font-size:15px;cursor:pointer}
+nav button{background:#ffffff1c;border:1px solid #ffffff40}nav button.active{background:var(--gold);color:#172c25}
+main{max-width:1050px;margin:24px auto;padding:0 15px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 8px 25px #243b2d0a}
+h2{margin:0 0 14px;color:var(--green)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:15px}
+input,select{border:1px solid var(--line);background:white;padding:11px 12px;border-radius:10px;font:inherit;color:var(--ink);min-width:170px}
+select{flex:1}.ayah{font-family:"Traditional Arabic","Amiri",serif;font-size:27px;line-height:2.1;text-align:justify;padding:18px 8px;border-bottom:1px solid var(--line)}
+.ayah:last-child{border:0}.num{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold);color:var(--green);border-radius:50%;width:32px;height:32px;font:14px Tahoma;margin:0 5px}
+.dhikr{padding:17px 0;border-bottom:1px solid var(--line)}.dhikr:last-child{border:0}.dhikr p{font-size:21px;line-height:1.9;margin:5px 0 12px}.meta{color:var(--muted);font-size:13px}.counter{display:flex;align-items:center;gap:10px}.count{font-weight:bold;color:var(--green);min-width:35px}
+.hidden{display:none}.status{color:var(--muted);padding:12px}.small{font-size:13px;color:var(--muted)}footer{text-align:center;padding:28px;color:var(--muted)}
+@media(max-width:600px){.panel{padding:15px}.ayah{font-size:23px}header{padding-top:27px}}
+</style></head>
+<body>
+<header><h1>ورد المسلم</h1><p>القرآن الكريم والأذكار اليومية في مكان واحد</p>
+<nav><button class="active" data-tab="quran">القرآن الكريم</button><button data-tab="adhkar">الأذكار</button></nav></header>
+<main>
+<section id="quran" class="panel">
+<h2>القرآن الكريم</h2>
+<div class="toolbar"><select id="surah"><option>جارٍ تحميل السور...</option></select><input id="searchSurah" placeholder="ابحث عن سورة..."><button id="loadQuran">عرض السورة</button></div>
+<div class="small">النص القرآني يُحمّل من واجهة AlQuran Cloud عند الاتصال بالإنترنت.</div>
+<div id="quranStatus" class="status">جارٍ تحميل قائمة السور...</div><div id="verses"></div>
+</section>
+<section id="adhkar" class="panel hidden">
+<h2>الأذكار</h2><div class="toolbar"><select id="category"><option value="all">جميع الأذكار</option><option value="morning">أذكار الصباح</option><option value="evening">أذكار المساء</option><option value="after">أذكار بعد الصلاة</option><option value="sleep">أذكار النوم</option><option value="general">أذكار متنوعة</option></select><input id="searchDhikr" placeholder="ابحث في الأذكار..."></div>
+<div id="dhikrList"></div>
+<p class="small">مجموعة مختارة من الأذكار المشهورة. يُرجى مراجعة مصادر التخريج عند اعتماد النصوص للنشر.</p>
+</section></main>
+<footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
+<script>
+const adhkar=[
+{c:"morning",t:"أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده. رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر.",n:1,s:"صحيح مسلم"},
+{c:"evening",t:"أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها.",n:1,s:"صحيح مسلم"},
+{c:"morning",t:"اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.",n:1,s:"سنن الترمذي"},
+{c:"evening",t:"اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.",n:1,s:"سنن الترمذي"},
+{c:"morning",t:"رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.",n:3,s:"سنن أبي داود والترمذي"},
+{c:"evening",t:"رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.",n:3,s:"سنن أبي داود والترمذي"},
+{c:"morning",t:"اللهم إني أصبحت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدًا عبدك ورسولك.",n:4,s:"سنن أبي داود"},
+{c:"evening",t:"اللهم إني أمسيت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدًا عبدك ورسولك.",n:4,s:"سنن أبي داود"},
+{c:"morning",t:"سبحان الله وبحمده.",n:100,s:"صحيح مسلم"},
+{c:"evening",t:"سبحان الله وبحمده.",n:100,s:"صحيح مسلم"},
+{c:"after",t:"أستغفر الله (ثلاثًا)، اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام.",n:1,s:"صحيح مسلم"},
+{c:"after",t:"سبحان الله.",n:33,s:"صحيح مسلم"},
+{c:"after",t:"الحمد لله.",n:33,s:"صحيح مسلم"},
+{c:"after",t:"الله أكبر.",n:33,s:"صحيح مسلم"},
+{c:"after",t:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",n:1,s:"صحيح مسلم"},
+{c:"sleep",t:"باسمك اللهم أموت وأحيا.",n:1,s:"صحيح البخاري"},
+{c:"sleep",t:"اللهم قني عذابك يوم تبعث عبادك.",n:3,s:"سنن أبي داود"},
+{c:"sleep",t:"اللهم باسمك وضعت جنبي، وبك أرفعه، فإن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين.",n:1,s:"صحيح البخاري ومسلم"},
+{c:"general",t:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",n:100,s:"صحيح البخاري ومسلم"},
+{c:"general",t:"سبحان الله العظيم وبحمده.",n:100,s:"ورد في فضله أحاديث صحيحة"}
+];
+const catNames={morning:"أذكار الصباح",evening:"أذكار المساء",after:"بعد الصلاة",sleep:"أذكار النوم",general:"ذكر عام"};
+let surahs=[];
+const $=id=>document.getElementById(id);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("quran").classList.toggle("hidden",b.dataset.tab!=="quran");$("adhkar").classList.toggle("hidden",b.dataset.tab!=="adhkar")});
+async function init(){try{let r=await fetch("https://api.alquran.cloud/v1/surah");if(!r.ok)throw Error();let j=await r.json();surahs=j.data;$("surah").innerHTML=surahs.map(s=>`<option value="${s.number}">${s.number}. ${s.name} — ${s.englishName}</option>`).join("");$("quranStatus").textContent="اختر سورة ثم اضغط عرض السورة.";loadSurah()}catch(e){$("quranStatus").textContent="تعذر تحميل قائمة السور. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة."}}
+async function loadSurah(){let id=$("surah").value;if(!id)return;$("quranStatus").textContent="جارٍ تحميل السورة...";$("verses").innerHTML="";try{let r=await fetch(`https://api.alquran.cloud/v1/surah/${id}/quran-uthmani`);if(!r.ok)throw Error();let j=await r.json();$("quranStatus").textContent=`${j.data.name} — ${j.data.numberOfAyahs} آية`; $("verses").innerHTML=j.data.ayahs.map(a=>`<div class="ayah">${a.text} <span class="num">${a.numberInSurah}</span></div>`).join("")}catch(e){$("quranStatus").textContent="حدث خطأ أثناء تحميل السورة. حاول مرة أخرى."}}
+$("loadQuran").onclick=loadSurah;
+$("searchSurah").oninput=e=>{let q=e.target.value.trim();$("surah").innerHTML=surahs.filter(s=>s.name.includes(q)||s.englishName.toLowerCase().includes(q.toLowerCase())).map(s=>`<option value="${s.number}">${s.number}. ${s.name} — ${s.englishName}</option>`).join("")};
+function renderDhikr(){let c=$("category").value,q=$("searchDhikr").value.trim();let arr=adhkar.filter(x=>(c==="all"||x.c===c)&&x.t.includes(q));$("dhikrList").innerHTML=arr.map((x,i)=>`<article class="dhikr"><div class="meta">${catNames[x.c]} · التكرار: ${x.n} · ${x.s}</div><p>${x.t}</p><div class="counter"><button onclick="count(this,${x.n})">تسبيح</button><span class="count">${x.n}</span><button class="btn" style="background:#e9e2d3;color:#244337" onclick="this.parentElement.previousElementSibling.innerText='تم النسخ'">تم</button></div></article>`).join("")||'<p class="status">لا توجد نتائج.</p>'}
+function count(btn,max){let el=btn.nextElementSibling,n=Math.max(0,Number(el.textContent)-1);el.textContent=n;if(n===0){btn.disabled=true;btn.textContent="اكتمل"}}
+$("category").onchange=renderDhikr;$("searchDhikr").oninput=renderDhikr;renderDhikr();init();
+</script></body></html>
